@@ -1,0 +1,1136 @@
+
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#080b10;--s1:#10141c;--s2:#181e28;--s3:#1e2530;
+--b1:#252d3d;--b2:#2e3a50;--b3:#3a4860;
+--red:#c0392b;--red2:#e74c3c;--rsoft:rgba(192,57,43,0.12);--rglow:rgba(231,76,60,0.25);
+--blue:#1a5c8a;--blue2:#2980b9;--bsoft:rgba(26,92,138,0.12);--bglow:rgba(41,128,185,0.25);
+--gold:#f0c040;--gold2:#f5d060;--gglow:rgba(240,192,64,0.2);
+--green:#27ae60;--purple:#8e44ad;
+--t1:#e8edf5;--t2:#9aa8bc;--t3:#5a6880;--t4:#3a4555;
+--r:8px;--rl:12px;--rxl:16px;
+}
+html,body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--t1);overflow-x:hidden;min-height:600px}
+#root{display:flex;flex-direction:column;min-height:600px;position:relative}
+
+/* ── GLOBAL PROFILE BAR ── */
+#profile-bar{
+  background:var(--s1);border-bottom:1px solid var(--b1);
+  padding:6px 14px;display:flex;align-items:center;gap:10px;z-index:100;flex-shrink:0;
+}
+.pb-avatar{width:32px;height:32px;border-radius:50%;overflow:hidden;border:2px solid var(--b2);cursor:pointer;flex-shrink:0;transition:border-color .2s}
+.pb-avatar:hover{border-color:var(--gold)}
+.pb-name{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--t1);cursor:pointer}
+.pb-rank{font-size:10px;color:var(--gold);letter-spacing:1px;display:flex;align-items:center;gap:4px}
+.pb-stats{display:flex;gap:10px;margin-left:auto;font-size:11px;color:var(--t3)}
+.pb-stat{display:flex;align-items:center;gap:4px}
+.pb-stat span{color:var(--t2);font-weight:600}
+.pb-edit-btn{background:transparent;border:1px solid var(--b2);color:var(--t3);padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.pb-edit-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── SCREENS ── */
+.screen{display:none;flex:1;flex-direction:column;animation:fadeUp .3s ease}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes cardFlip{0%{transform:rotateY(90deg) scale(.85);opacity:0}70%{transform:rotateY(-5deg)}100%{transform:rotateY(0) scale(1);opacity:1}}
+@keyframes glitch{0%,89%,100%{clip-path:none}90%{clip-path:inset(30% 0 40% 0);transform:translateX(-3px)}95%{clip-path:inset(60% 0 10% 0);transform:translateX(3px)}}
+@keyframes scan{0%{background-position:0 0}100%{background-position:0 100%}}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(30px)}}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.5);opacity:0}}
+@keyframes slideL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── PROFILE SETUP ── */
+#screen-setup{background:var(--bg);align-items:center;justify-content:center;padding:2rem}
+.setup-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rxl);padding:2rem;width:100%;max-width:400px;text-align:center}
+.setup-logo{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--gold);letter-spacing:4px;margin-bottom:4px;animation:glitch 8s infinite}
+.setup-sub{font-size:11px;color:var(--t3);letter-spacing:2px;margin-bottom:2rem;text-transform:uppercase}
+.avatar-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.5rem}
+.av-opt{width:48px;height:48px;border-radius:50%;border:2px solid var(--b2);cursor:pointer;overflow:hidden;transition:all .2s;margin:0 auto}
+.av-opt:hover,.av-opt.sel{border-color:var(--gold);transform:scale(1.08);box-shadow:0 0 10px var(--gglow)}
+.av-opt svg{width:48px;height:48px}
+.setup-inp{width:100%;background:var(--s2);border:1px solid var(--b2);color:var(--t1);border-radius:var(--r);padding:10px 14px;font-size:14px;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;outline:none;text-align:center;margin-bottom:1rem;transition:border-color .2s}
+.setup-inp:focus{border-color:var(--gold)}
+.btn-gold{background:var(--gold);color:#0a0800;border:none;padding:12px 28px;border-radius:var(--r);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;width:100%}
+.btn-gold:hover{background:var(--gold2);box-shadow:0 0 16px var(--gglow);transform:translateY(-1px)}
+
+/* ── LANDING ── */
+#screen-landing{background:var(--bg);position:relative;overflow:hidden;align-items:center;justify-content:center;padding:1.5rem 1rem}
+.scanlines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,.008) 3px,rgba(255,255,255,.008) 4px);pointer-events:none}
+.corner-glow-r{position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(192,57,43,.12),transparent 70%);pointer-events:none}
+.corner-glow-b{position:absolute;bottom:-60px;left:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(41,128,185,.12),transparent 70%);pointer-events:none}
+.land-inner{position:relative;z-index:1;width:100%;max-width:620px;display:flex;flex-direction:column;align-items:center;gap:1.25rem}
+.logo-eye-svg{width:56px;height:56px;margin:0 auto}
+.logo-h{font-family:'Orbitron',monospace;font-size:34px;font-weight:900;color:var(--gold);letter-spacing:5px;text-transform:uppercase;animation:glitch 10s infinite}
+.logo-tagline{font-size:10px;color:var(--t3);letter-spacing:3px;text-transform:uppercase}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.mc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rl);padding:.9rem;cursor:pointer;transition:all .18s;text-align:left;position:relative;overflow:hidden}
+.mc::after{content:'';position:absolute;inset:0;background:var(--gold);opacity:0;transition:opacity .2s}
+.mc:hover{border-color:var(--b3);transform:translateY(-1px)}
+.mc.sel{border-color:var(--gold);box-shadow:0 0 14px var(--gglow)}
+.mc-ico{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:7px;font-size:14px}
+.mc-n{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700}
+.mc-d{font-size:10px;color:var(--t3);margin-top:2px;line-height:1.4}
+.land-actions{display:flex;flex-direction:column;gap:8px;width:100%}
+.btn-land-primary{background:var(--gold);color:#0a0800;border:none;padding:13px;border-radius:var(--r);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-land-primary:hover{background:var(--gold2);box-shadow:0 6px 20px var(--gglow);transform:translateY(-1px)}
+.join-row{display:flex;gap:8px}
+.join-code-inp{flex:1;background:var(--s2);border:1px solid var(--b2);color:var(--t1);border-radius:var(--r);padding:10px 14px;font-family:'Orbitron',monospace;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;outline:none;transition:border-color .2s;text-align:center}
+.join-code-inp:focus{border-color:var(--gold)}
+.btn-join{background:transparent;border:1px solid var(--b2);color:var(--t2);padding:10px 16px;border-radius:var(--r);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;white-space:nowrap;text-transform:uppercase}
+.btn-join:hover{border-color:var(--blue2);color:var(--blue2)}
+
+/* ── LOBBY ── */
+#screen-lobby{background:var(--bg);overflow:hidden}
+.lobby-hdr{background:var(--s1);border-bottom:1px solid var(--b1);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.room-code-big{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--gold);letter-spacing:4px;background:rgba(240,192,64,.08);border:1px solid rgba(240,192,64,.3);border-radius:6px;padding:5px 12px;cursor:pointer;transition:all .2s}
+.room-code-big:hover{background:rgba(240,192,64,.15)}
+.online-dot{width:7px;height:7px;background:var(--green);border-radius:50%;position:relative}
+.online-dot::after{content:'';position:absolute;inset:0;background:var(--green);border-radius:50%;animation:ping 1.5s infinite}
+.lobby-body{display:flex;flex:1;overflow:hidden;min-height:440px}
+.lb-team{flex:1;padding:12px;border-right:1px solid var(--b1);display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.lb-team:last-of-type{border-right:none;border-left:1px solid var(--b1)}
+.lb-team-hdr{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:7px;padding-bottom:8px;border-bottom:1px solid var(--b1)}
+.t-dot-r{width:8px;height:8px;background:var(--red2);border-radius:50%;box-shadow:0 0 6px var(--rglow)}
+.t-dot-b{width:8px;height:8px;background:var(--blue2);border-radius:50%;box-shadow:0 0 6px var(--bglow)}
+.player-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:9px 10px;display:flex;align-items:center;gap:9px;animation:slideL .25s ease;transition:border-color .15s}
+.player-card.me{border-color:var(--gold);background:rgba(240,192,64,.04)}
+.player-card:hover{border-color:var(--b3)}
+.pc-av{width:36px;height:36px;border-radius:8px;overflow:hidden;flex-shrink:0;border:1.5px solid var(--b2)}
+.pc-av svg{width:36px;height:36px}
+.pc-info{flex:1;min-width:0}
+.pc-name{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--t1);display:flex;align-items:center;gap:6px}
+.pc-you{font-size:9px;background:rgba(240,192,64,.15);color:var(--gold);border:1px solid rgba(240,192,64,.3);border-radius:3px;padding:1px 5px;letter-spacing:.5px}
+.role-spy{display:inline-flex;align-items:center;gap:3px;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:4px;padding:2px 6px;font-size:9px;color:var(--gold);font-weight:700}
+.role-op{display:inline-flex;align-items:center;gap:3px;background:var(--s3);border:1px solid var(--b2);border-radius:4px;padding:2px 6px;font-size:9px;color:var(--t3)}
+.lb-center{width:180px;flex-shrink:0;border-left:1px solid var(--b1);border-right:1px solid var(--b1);padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.c-sect-lbl{font-size:9px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.s-row{margin-bottom:7px}
+.s-row label{font-size:11px;color:var(--t3);display:block;margin-bottom:3px}
+.s-row select{width:100%;background:var(--s2);border:1px solid var(--b1);color:var(--t1);border-radius:6px;padding:5px 8px;font-size:11px;outline:none;transition:border-color .2s}
+.s-row select:focus{border-color:var(--gold)}
+.ready-btn{width:100%;padding:9px;border-radius:var(--r);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--green);color:var(--green);background:rgba(39,174,96,.08)}
+.ready-btn.ready{background:var(--green);color:#0a0800;border-color:var(--green)}
+.ready-btn:hover{background:var(--green);color:#0a0800}
+.start-game-btn{width:100%;padding:10px;background:var(--gold);color:#0a0800;border:none;border-radius:var(--r);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;text-transform:uppercase;margin-top:auto}
+.start-game-btn:hover{background:var(--gold2);box-shadow:0 0 14px var(--gglow)}
+.join-team-btn{width:100%;padding:8px;border-radius:var(--r);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;text-transform:uppercase}
+.jt-red{background:transparent;border:1px solid var(--red2);color:var(--red2)}
+.jt-red:hover{background:var(--rsoft);box-shadow:0 0 10px var(--rglow)}
+.jt-blue{background:transparent;border:1px solid var(--blue2);color:var(--blue2)}
+.jt-blue:hover{background:var(--bsoft);box-shadow:0 0 10px var(--bglow)}
+.spec-row{font-size:10px;color:var(--t3);padding:3px 0;display:flex;align-items:center;gap:5px}
+
+/* ── GAME ── */
+#screen-game{background:var(--bg);overflow:hidden}
+.g-hud{background:var(--s1);border-bottom:1px solid var(--b1);padding:7px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.g-score-circle{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:13px;font-weight:700;flex-shrink:0}
+.sc-r{background:rgba(192,57,43,.15);border:2px solid var(--red2);color:var(--red2)}
+.sc-b{background:rgba(41,128,185,.15);border:2px solid var(--blue2);color:var(--blue2)}
+.turn-pill{display:flex;align-items:center;gap:7px;padding:5px 13px;border-radius:20px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;transition:all .35s}
+.tp-r{background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.35);color:#f1948a}
+.tp-b{background:rgba(41,128,185,.12);border:1px solid rgba(41,128,185,.35);color:#85c1e9}
+.tp-dot{width:7px;height:7px;border-radius:50%;animation:pulse 1.1s infinite}
+.td-r{background:var(--red2)}
+.td-b{background:var(--blue2)}
+.timer-ring{position:relative;width:36px;height:36px;flex-shrink:0}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:10px;font-weight:700}
+.g-body{display:flex;flex:1;overflow:hidden}
+.g-left{width:138px;flex-shrink:0;border-right:1px solid var(--b1);padding:8px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.g-board-wrap{flex:1;padding:8px;overflow-y:auto}
+.g-right{width:158px;flex-shrink:0;border-left:1px solid var(--b1);padding:8px;display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+.side-lbl{font-size:9px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.mini-agent{display:flex;align-items:center;gap:6px;padding:4px 5px;border-radius:6px;transition:background .15s;cursor:default}
+.mini-agent:hover{background:var(--s2)}
+.ma-av{width:26px;height:26px;border-radius:6px;overflow:hidden;flex-shrink:0}
+.ma-av svg{width:26px;height:26px}
+.ma-info{flex:1;min-width:0}
+.ma-name{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ma-role{font-size:8px;color:var(--t3)}
+.pw-slot{display:flex;align-items:center;gap:7px;padding:6px 7px;background:var(--s2);border:1px solid var(--b1);border-radius:7px;cursor:pointer;transition:all .2s;margin-bottom:3px}
+.pw-slot:hover:not(.spent){border-color:var(--gold);box-shadow:0 0 8px var(--gglow)}
+.pw-slot.spent{opacity:.25;cursor:default;filter:grayscale(1)}
+.pw-ico{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.pw-name{font-size:10px;font-weight:600;color:var(--t1)}
+.pw-desc{font-size:8px;color:var(--t3);line-height:1.3}
+
+/* BOARD */
+.board-grid{display:grid;gap:6px}
+.wcard{background:var(--s2);border:1px solid var(--b2);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative;min-height:68px;display:flex;flex-direction:column}
+.wcard:hover:not(.revealed){transform:translateY(-2px) scale(1.015);border-color:rgba(240,192,64,.45);box-shadow:0 4px 16px rgba(0,0,0,.45),0 0 10px var(--gglow)}
+.wcard.revealed{cursor:default;animation:cardFlip .4s ease forwards}
+.wcard.rev-red{background:linear-gradient(140deg,#380c0c,#5a1818);border-color:#7a1c1c}
+.wcard.rev-blue{background:linear-gradient(140deg,#081c3a,#0d2e50);border-color:#184878}
+.wcard.rev-neutral{background:linear-gradient(140deg,#1c1a0e,#26220e);border-color:#3a3620}
+.wcard.rev-assassin{background:linear-gradient(140deg,#080808,#101010);border-color:#2a2a2a}
+.wcard.hinted{box-shadow:0 0 12px var(--gglow);border-color:rgba(240,192,64,.6)}
+.spy-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;z-index:3}
+.sd-red{background:var(--red2);box-shadow:0 0 5px var(--rglow)}
+.sd-blue{background:var(--blue2);box-shadow:0 0 5px var(--bglow)}
+.sd-neutral{background:#6a6040}
+.sd-assassin{background:#2a2a2a;border:1px solid #444}
+.card-art{height:40px;overflow:hidden;flex-shrink:0}
+.card-art svg{width:100%;height:40px}
+.card-word{padding:3px 5px 5px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;text-align:center;text-transform:uppercase;color:var(--t1);flex:1;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3)}
+.wcard.rev-red .card-word{color:#f5b7b1}
+.wcard.rev-blue .card-word{color:#aed6f1}
+.wcard.rev-neutral .card-word{color:#bfb870}
+.wcard.rev-assassin .card-word{color:#444}
+
+/* RIGHT PANEL */
+.clue-box{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:9px}
+.clue-w{font-family:'Orbitron',monospace;font-size:15px;font-weight:700;color:var(--gold);letter-spacing:1px;word-break:break-all}
+.clue-n{font-size:11px;color:var(--t2);margin-top:2px}
+.gl-bar{height:3px;background:var(--b1);border-radius:2px;margin-top:5px;overflow:hidden}
+.gl-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .3s}
+.log-wrap{max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.log-wrap::-webkit-scrollbar{width:3px}
+.log-wrap::-webkit-scrollbar-thumb{background:var(--b2)}
+.li{font-size:9px;padding:4px 6px;border-radius:4px;border-left:2px solid;line-height:1.4}
+.li-clue{background:#1c1600;border-color:var(--gold);color:#c8a020}
+.li-hit{background:#0a180a;border-color:#27ae60;color:#82e0aa}
+.li-miss{background:#180a0a;border-color:var(--red2);color:#f1948a}
+.li-neut{background:#181600;border-color:#6a6040;color:#bfb870}
+.li-sys{background:var(--s2);border-color:var(--b2);color:var(--t3)}
+.chat-log{max-height:80px;overflow-y:auto;font-size:10px;color:var(--t3);display:flex;flex-direction:column;gap:2px;margin-bottom:5px}
+.chat-log::-webkit-scrollbar{width:2px}
+.chat-log::-webkit-scrollbar-thumb{background:var(--b2)}
+.chat-row{display:flex;gap:4px}
+.chat-nm{font-weight:700;flex-shrink:0}
+.chat-inp{width:100%;background:var(--s1);border:1px solid var(--b1);color:var(--t1);border-radius:5px;padding:4px 7px;font-size:10px;outline:none;transition:border-color .2s}
+.chat-inp:focus{border-color:var(--gold)}
+.risk-lbl{font-size:9px;color:var(--t3);margin-bottom:3px}
+.risk-bar-bg{height:4px;background:var(--b1);border-radius:2px;overflow:hidden}
+.risk-bar-fill{height:100%;background:var(--gold);border-radius:2px;transition:all .4s;width:0%}
+
+/* BOTTOM */
+.g-bot{background:var(--s1);border-top:1px solid var(--b1);padding:9px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.phase-lbl{font-size:10px;color:var(--t3);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ci-word{flex:1;background:var(--s2);border:1px solid var(--b1);color:var(--t1);border-radius:7px;padding:8px 11px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;outline:none;letter-spacing:.5px;transition:border-color .2s}
+.ci-word:focus{border-color:var(--gold)}
+.ci-num{width:52px;background:var(--s2);border:1px solid var(--b1);color:var(--t1);border-radius:7px;padding:8px;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;text-align:center;outline:none;transition:border-color .2s}
+.ci-num:focus{border-color:var(--gold)}
+.btn-clue{background:var(--gold);color:#0a0800;border:none;padding:8px 14px;border-radius:7px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;white-space:nowrap;text-transform:uppercase}
+.btn-clue:hover{background:var(--gold2);box-shadow:0 0 10px var(--gglow)}
+.btn-end{background:transparent;border:1px solid var(--b2);color:var(--t2);padding:8px 12px;border-radius:7px;font-size:11px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.btn-end:hover{border-color:var(--red2);color:var(--red2)}
+.btn-sm{background:transparent;border:1px solid var(--b1);color:var(--t3);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.btn-sm:hover{border-color:var(--b2);color:var(--t2)}
+
+/* ── RESULT ── */
+#screen-result{background:var(--bg);align-items:center;justify-content:center;padding:2rem;background-image:radial-gradient(ellipse at center,rgba(240,192,64,.05) 0%,transparent 60%)}
+.res-card{text-align:center;max-width:440px;width:100%;animation:fadeUp .5s ease}
+.res-icon{width:72px;height:72px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:28px}
+.ri-red{background:rgba(192,57,43,.15);border:2px solid var(--red2)}
+.ri-blue{background:rgba(41,128,185,.15);border:2px solid var(--blue2)}
+.ri-kill{background:rgba(0,0,0,.5);border:2px solid #333}
+.res-h{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;letter-spacing:3px;margin-bottom:5px}
+.res-sub{font-size:12px;color:var(--t2);margin-bottom:1.5rem}
+.res-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.rs{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:10px 6px;text-align:center}
+.rs-v{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:var(--gold)}
+.rs-l{font-size:9px;color:var(--t3);margin-top:2px}
+.res-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn-ra{background:var(--gold);color:#0a0800;border:none;padding:10px 20px;border-radius:var(--r);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.btn-ra:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-ro{background:transparent;border:1px solid var(--b2);color:var(--t2);padding:10px 14px;border-radius:var(--r);font-size:11px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.btn-ro:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── PROFILE MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:center;justify-content:center;animation:fadeUp .2s}
+.modal-card{background:var(--s1);border:1px solid var(--b2);border-radius:var(--rxl);padding:1.5rem;width:90%;max-width:360px;max-height:90vh;overflow-y:auto}
+.modal-h{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+.modal-close{background:transparent;border:none;color:var(--t3);cursor:pointer;font-size:16px;padding:2px 6px;transition:color .15s}
+.modal-close:hover{color:var(--t1)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.stat-box{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:10px;text-align:center}
+.stat-v{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:var(--gold)}
+.stat-l{font-size:9px;color:var(--t3);margin-top:2px;letter-spacing:.5px}
+.history-row{font-size:10px;color:var(--t3);padding:5px 0;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px}
+.h-win{color:var(--green);font-weight:700;font-size:9px;letter-spacing:.5px}
+.h-loss{color:var(--red2);font-weight:700;font-size:9px;letter-spacing:.5px}
+
+/* ── TOAST ── */
+#toast-c{position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:9px 14px;font-size:11px;color:var(--t1);min-width:180px;max-width:240px;display:flex;align-items:center;gap:7px;animation:toastIn .25s ease;pointer-events:all}
+.toast.out{animation:toastOut .2s ease forwards}
+.t-s{border-left:3px solid var(--green)}
+.t-e{border-left:3px solid var(--red2)}
+.t-i{border-left:3px solid var(--gold)}
+input[type=number]::-webkit-inner-spin-button{opacity:.4}
+</style></head><body>
+<div id="root">
+
+<!-- ═══════ PROFILE BAR (always visible) ═══════ -->
+<div id="profile-bar" style="display:none">
+  <div class="pb-avatar" onclick="openProfileModal()" id="pb-av-wrap"></div>
+  <div>
+    <div class="pb-name" id="pb-name" onclick="openProfileModal()">—</div>
+    <div class="pb-rank" id="pb-rank"><i class="fas fa-shield-halved"></i> <span id="pb-rank-txt">Recruit</span></div>
+  </div>
+  <div class="pb-stats">
+    <div class="pb-stat"><i class="fas fa-trophy" style="color:var(--gold)"></i> W: <span id="pb-wins">0</span></div>
+    <div class="pb-stat"><i class="fas fa-xmark" style="color:var(--red2)"></i> L: <span id="pb-losses">0</span></div>
+    <div class="pb-stat"><i class="fas fa-fire" style="color:#e67e22"></i> <span id="pb-streak">0</span>W streak</div>
+    <div class="pb-stat"><i class="fas fa-star" style="color:var(--purple)"></i> <span id="pb-xp">0</span> XP</div>
+  </div>
+  <button class="pb-edit-btn" onclick="openProfileModal()"><i class="fas fa-pen"></i> Edit Profile</button>
+</div>
+
+<!-- ═══════ SCREENS ═══════ -->
+
+<!-- SETUP -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-card">
+    <div class="setup-logo">SpyShot</div>
+    <div class="setup-sub">Operative Intelligence · Word Strategy</div>
+    <div style="font-size:11px;color:var(--t3);margin-bottom:1rem">Choose your operative avatar</div>
+    <div class="avatar-picker" id="avatar-picker"></div>
+    <input class="setup-inp" id="setup-name" placeholder="OPERATIVE CODENAME" maxlength="16">
+    <button class="btn-gold" onclick="saveProfile()"><i class="fas fa-user-secret" style="margin-right:8px"></i>Create Operative</button>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen">
+  <div class="scanlines"></div>
+  <div class="corner-glow-r"></div>
+  <div class="corner-glow-b"></div>
+  <div class="land-inner">
+    <div style="text-align:center">
+      <svg class="logo-eye-svg" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="28" cy="28" rx="26" ry="26" stroke="#f0c040" stroke-width="1" opacity=".25"/>
+        <ellipse cx="28" cy="28" rx="20" ry="12" stroke="#f0c040" stroke-width="1.5"/>
+        <circle cx="28" cy="28" r="6" fill="#f0c040" opacity=".9"/>
+        <circle cx="28" cy="28" r="2.5" fill="#0a0c10"/>
+        <line x1="2" y1="28" x2="8" y2="28" stroke="#f0c040" stroke-width="1.5" opacity=".4"/>
+        <line x1="48" y1="28" x2="54" y2="28" stroke="#f0c040" stroke-width="1.5" opacity=".4"/>
+      </svg>
+      <div class="logo-h">SpyShot</div>
+      <div class="logo-tagline">Operative Intelligence · Word Strategy</div>
+    </div>
+    <div class="mode-grid">
+      <div class="mc sel" data-mode="classic" onclick="selMode(this,'classic')">
+        <div class="mc-ico" style="background:#1c1600;color:var(--gold)"><i class="fas fa-crosshairs"></i></div>
+        <div class="mc-n">Classic</div><div class="mc-d">25 words · Full strategy</div>
+      </div>
+      <div class="mc" data-mode="blitz" onclick="selMode(this,'blitz')">
+        <div class="mc-ico" style="background:#1a0800;color:#e67e22"><i class="fas fa-bolt"></i></div>
+        <div class="mc-n">Blitz</div><div class="mc-d">Speed rounds · 30s timers</div>
+      </div>
+      <div class="mc" data-mode="ranked" onclick="selMode(this,'ranked')">
+        <div class="mc-ico" style="background:#0a0a1c;color:#9b59b6"><i class="fas fa-trophy"></i></div>
+        <div class="mc-n">Ranked</div><div class="mc-d">ELO ladder · Season 1</div>
+      </div>
+      <div class="mc" data-mode="party" onclick="selMode(this,'party')">
+        <div class="mc-ico" style="background:#0a1c0a;color:#27ae60"><i class="fas fa-star"></i></div>
+        <div class="mc-n">Party</div><div class="mc-d">Casual · Fun twists</div>
+      </div>
+    </div>
+    <div class="land-actions">
+      <button class="btn-land-primary" onclick="createRoom()"><i class="fas fa-plus-circle"></i> Create Room & Invite Friends</button>
+      <div class="join-row">
+        <input class="join-code-inp" id="join-inp" placeholder="ENTER CODE" maxlength="6">
+        <button class="btn-join" onclick="joinRoomByCode()"><i class="fas fa-right-to-bracket" style="margin-right:5px"></i>Join Room</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+      <button class="btn-ro" style="font-size:11px" onclick="toast('Daily challenge resets in 5h 18m','info')"><i class="fas fa-calendar-day"></i> Daily Challenge</button>
+      <button class="btn-ro" style="font-size:11px" onclick="openProfileModal()"><i class="fas fa-chart-bar"></i> My Stats</button>
+      <button class="btn-ro" style="font-size:11px" onclick="toast('Global rank #'+(Math.floor(Math.random()*500)+1)+' — keep playing!','info')"><i class="fas fa-ranking-star"></i> Leaderboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div id="screen-lobby" class="screen">
+  <div class="lobby-hdr">
+    <button class="btn-sm" onclick="showScreen('landing')"><i class="fas fa-chevron-left"></i></button>
+    <i class="fas fa-satellite-dish" style="color:var(--gold);font-size:13px"></i>
+    <span style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700">Mission Briefing</span>
+    <div style="display:flex;align-items:center;gap:6px;margin-left:8px">
+      <div class="online-dot"></div>
+      <span style="font-size:10px;color:var(--green)" id="online-count">1 online</span>
+    </div>
+    <div class="room-code-big" id="room-code-display" onclick="copyCode()" title="Click to copy invite code">——————</div>
+    <div style="font-size:10px;color:var(--t3)">Share this code with friends</div>
+    <div style="margin-left:auto;display:flex;gap:5px">
+      <button class="btn-sm" onclick="copyCode()" title="Copy invite link"><i class="fas fa-link"></i></button>
+      <button class="btn-sm" onclick="toast('Invite sent to friends!','success')"><i class="fas fa-user-plus"></i></button>
+    </div>
+  </div>
+  <div class="lobby-body">
+    <div class="lb-team" id="red-team-col">
+      <div class="lb-team-hdr"><div class="t-dot-r"></div>Red Team<span style="margin-left:auto;font-size:9px;color:var(--t3)" id="red-cnt">0</span></div>
+      <div id="red-players"></div>
+      <button class="join-team-btn jt-red" onclick="joinTeam('red')"><i class="fas fa-plus"></i> Join Red</button>
+    </div>
+    <div class="lb-center">
+      <div>
+        <div class="c-sect-lbl"><i class="fas fa-sliders" style="margin-right:3px"></i>Settings</div>
+        <div class="s-row"><label>Mode</label><select id="opt-mode"><option value="classic">Classic</option><option value="blitz">Blitz</option><option value="party">Party</option></select></div>
+        <div class="s-row"><label>Board</label><select id="opt-size"><option value="16">4×4 Quick</option><option value="25" selected>5×5 Standard</option><option value="36">6×6 Expert</option></select></div>
+        <div class="s-row"><label>Clue timer</label><select id="opt-ct"><option value="60">60s</option><option value="90" selected>90s</option><option value="120">120s</option><option value="0">Off</option></select></div>
+      </div>
+      <div>
+        <div class="c-sect-lbl"><i class="fas fa-eye" style="margin-right:3px"></i>Spectators</div>
+        <div id="spec-list"><div class="spec-row"><i class="fas fa-circle" style="font-size:5px;color:var(--green)"></i>Watcher_99</div></div>
+      </div>
+      <div>
+        <div class="c-sect-lbl"><i class="fas fa-check-double" style="margin-right:3px"></i>Ready Status</div>
+        <div id="ready-list" style="font-size:10px;color:var(--t3);display:flex;flex-direction:column;gap:3px"></div>
+      </div>
+      <button class="ready-btn" id="ready-btn" onclick="toggleReady()"><i class="fas fa-check"></i> Mark Ready</button>
+      <button class="start-game-btn" onclick="startGame()"><i class="fas fa-rocket" style="margin-right:6px"></i>Start Mission</button>
+    </div>
+    <div class="lb-team" id="blue-team-col">
+      <div class="lb-team-hdr"><div class="t-dot-b"></div>Blue Team<span style="margin-left:auto;font-size:9px;color:var(--t3)" id="blue-cnt">0</span></div>
+      <div id="blue-players"></div>
+      <button class="join-team-btn jt-blue" onclick="joinTeam('blue')"><i class="fas fa-plus"></i> Join Blue</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div class="g-hud">
+    <div class="g-score-circle sc-r" id="g-red-score">9</div>
+    <div style="font-size:9px;color:var(--t3);line-height:1.2">Red<br>left</div>
+    <div style="width:1px;height:26px;background:var(--b1)"></div>
+    <div style="flex:1;display:flex;justify-content:center">
+      <div class="turn-pill tp-r" id="turn-pill"><div class="tp-dot td-r" id="tp-dot"></div><span id="turn-txt">RED SPYMASTER</span></div>
+    </div>
+    <div style="width:1px;height:26px;background:var(--b1)"></div>
+    <div style="font-size:9px;color:var(--t3);line-height:1.2;text-align:right">Blue<br>left</div>
+    <div class="g-score-circle sc-b" id="g-blue-score">8</div>
+    <div class="timer-ring">
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="14" fill="none" stroke="#252d3d" stroke-width="3"/>
+        <circle cx="18" cy="18" r="14" fill="none" stroke="#f0c040" stroke-width="3" stroke-linecap="round" stroke-dasharray="87.96" id="t-arc" style="transition:stroke-dashoffset 1s linear"/>
+      </svg>
+      <div class="timer-num" id="t-num">90</div>
+    </div>
+    <button class="btn-sm" onclick="toggleSpyView()" id="spy-btn" title="Spymaster view"><i class="fas fa-eye-slash" id="spy-ico"></i></button>
+    <button class="btn-sm" onclick="toast('Paused — waiting for host approval','info')"><i class="fas fa-pause"></i></button>
+  </div>
+  <div class="g-body">
+    <div class="g-left">
+      <div>
+        <div class="side-lbl"><i class="fas fa-users"></i>Agents</div>
+        <div id="left-agents"></div>
+      </div>
+      <div>
+        <div class="side-lbl"><i class="fas fa-bolt"></i>Powers</div>
+        <div class="pw-slot" id="pw-shield" onclick="usePw('shield',this)">
+          <div class="pw-ico" style="background:#1c1400;color:var(--gold)"><i class="fas fa-shield-halved"></i></div>
+          <div><div class="pw-name">Shield</div><div class="pw-desc">Negate wrong guess</div></div>
+        </div>
+        <div class="pw-slot" id="pw-peek" onclick="usePw('peek',this)">
+          <div class="pw-ico" style="background:#0a1c0a;color:#27ae60"><i class="fas fa-eye"></i></div>
+          <div><div class="pw-name">Peek</div><div class="pw-desc">Reveal card privately</div></div>
+        </div>
+        <div class="pw-slot" id="pw-freeze" onclick="usePw('freeze',this)">
+          <div class="pw-ico" style="background:#0a101c;color:#5dade2"><i class="fas fa-snowflake"></i></div>
+          <div><div class="pw-name">Freeze</div><div class="pw-desc">Pause opp. timer 15s</div></div>
+        </div>
+      </div>
+      <div style="margin-top:auto">
+        <div class="side-lbl"><i class="fas fa-gauge"></i>Risk</div>
+        <div class="risk-lbl" id="risk-lbl">Give a clue first</div>
+        <div class="risk-bar-bg"><div class="risk-bar-fill" id="risk-fill"></div></div>
+      </div>
+    </div>
+    <div class="g-board-wrap">
+      <div class="board-grid" id="board-grid"></div>
+    </div>
+    <div class="g-right">
+      <div>
+        <div class="side-lbl"><i class="fas fa-broadcast-tower"></i>Active Clue</div>
+        <div class="clue-box">
+          <div class="clue-w" id="clue-w-disp">—</div>
+          <div class="clue-n" id="clue-n-disp">Awaiting spymaster...</div>
+          <div class="gl-bar"><div class="gl-fill" id="gl-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="side-lbl"><i class="fas fa-list-check"></i>Turn Log</div>
+        <div class="log-wrap" id="turn-log"></div>
+      </div>
+      <div>
+        <div class="side-lbl"><i class="fas fa-comments"></i>Chat</div>
+        <div class="chat-log" id="chat-log"></div>
+        <input class="chat-inp" id="chat-inp" placeholder="Message team..." onkeydown="sendChat(event)">
+      </div>
+      <div>
+        <div class="side-lbl"><i class="fas fa-gauge"></i>Risk Meter</div>
+        <div class="risk-lbl" id="risk-lbl2">—</div>
+        <div class="risk-bar-bg"><div class="risk-bar-fill" id="risk-fill2"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g-bot">
+    <div class="phase-lbl" id="phase-lbl"><i class="fas fa-satellite-dish" style="color:var(--gold)"></i>Spymaster phase</div>
+    <div id="clue-zone" style="display:flex;gap:7px;flex:1;align-items:center">
+      <input class="ci-word" id="ci-word" placeholder="One word clue..." maxlength="30" oninput="calcRisk()">
+      <input class="ci-num" id="ci-num" type="number" min="1" max="9" placeholder="N" oninput="calcRisk()">
+      <button class="btn-clue" onclick="submitClue()"><i class="fas fa-paper-plane" style="margin-right:4px"></i>Send</button>
+    </div>
+    <div id="guess-zone" style="display:none;flex:1;align-items:center;gap:8px;display:none">
+      <span style="font-size:11px;color:var(--t3)"><i class="fas fa-hand-pointer" style="color:var(--gold);margin-right:5px"></i>Tap a word to guess</span>
+      <button class="btn-end" onclick="endTurn()"><i class="fas fa-forward-step"></i>End Turn</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="res-card">
+    <div class="res-icon ri-red" id="res-icon"><i class="fas fa-trophy" id="res-ico-i"></i></div>
+    <div class="res-h" id="res-h">MISSION COMPLETE</div>
+    <div class="res-sub" id="res-sub">Red team extracted all agents</div>
+    <div class="res-stats">
+      <div class="rs"><div class="rs-v" id="rs-turns">—</div><div class="rs-l">Turns</div></div>
+      <div class="rs"><div class="rs-v" id="rs-eff">—</div><div class="rs-l">Accuracy</div></div>
+      <div class="rs"><div class="rs-v" id="rs-time">—</div><div class="rs-l">Duration</div></div>
+      <div class="rs"><div class="rs-v" id="rs-xp">+0</div><div class="rs-l">XP Earned</div></div>
+    </div>
+    <div class="res-btns">
+      <button class="btn-ra" onclick="goLobby()"><i class="fas fa-rotate-right" style="margin-right:5px"></i>Play Again</button>
+      <button class="btn-ro" onclick="openProfileModal()"><i class="fas fa-chart-bar"></i>My Stats</button>
+      <button class="btn-ro" onclick="showScreen('landing')"><i class="fas fa-house"></i>Home</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /root -->
+
+<!-- Profile Modal -->
+<div id="profile-modal" style="display:none"></div>
+<div id="toast-c"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// SVG AVATAR SYSTEM — 10 unique operative portraits
+// ══════════════════════════════════════════════════════
+const AVATARS=[
+  // 0 red-shirt agent
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#1a0a0a" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#5c1515" rx="3"/><ellipse cx="20" cy="17" rx="7" ry="8" fill="#c8a070"/><ellipse cx="20" cy="11" rx="7.5" ry="5" fill="#3a1a08"/><circle cx="17" cy="17" r="1.2" fill="#2a2010" opacity=".8"/><circle cx="23" cy="17" r="1.2" fill="#2a2010" opacity=".8"/><ellipse cx="20" cy="20.5" rx="2" ry="1.2" fill="#b89060" opacity=".7"/></svg>`,
+  // 1 blue-shirt spy with glasses
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#08101a" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#143060" rx="3"/><ellipse cx="20" cy="17" rx="7" ry="8" fill="#d4b88a"/><ellipse cx="20" cy="11" rx="7.5" ry="5" fill="#1a1008"/><rect x="14" y="15" width="5" height="3.5" rx="1.5" fill="none" stroke="#5dade2" stroke-width="1"/><rect x="21" y="15" width="5" height="3.5" rx="1.5" fill="none" stroke="#5dade2" stroke-width="1"/><line x1="19" y1="16.5" x2="21" y2="16.5" stroke="#5dade2" stroke-width=".8"/><ellipse cx="20" cy="20.5" rx="2" ry="1.2" fill="#c4a07a" opacity=".7"/></svg>`,
+  // 2 green jacket female
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#0a140a" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#1a4020" rx="3"/><ellipse cx="20" cy="17" rx="7" ry="8" fill="#e0c090"/><ellipse cx="20" cy="11" rx="8" ry="6" fill="#6a3010"/><ellipse cx="20" cy="8" rx="8" ry="4" fill="#7a3a14"/><circle cx="17" cy="17" r="1.2" fill="#2a2010" opacity=".8"/><circle cx="23" cy="17" r="1.2" fill="#2a2010" opacity=".8"/></svg>`,
+  // 3 dark skin turtleneck
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#10080a" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#1c1c1c" rx="3"/><ellipse cx="20" cy="17" rx="7" ry="8" fill="#8a5030"/><ellipse cx="20" cy="11" rx="7.5" ry="5" fill="#100808"/><circle cx="17" cy="17" r="1.2" fill="#201008" opacity=".9"/><circle cx="23" cy="17" r="1.2" fill="#201008" opacity=".9"/><rect x="14" y="23" width="12" height="3" fill="#252525" rx="1.5"/></svg>`,
+  // 4 blonde ponytail
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#0a0a18" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#2a1a50" rx="3"/><ellipse cx="20" cy="17" rx="7" ry="8" fill="#d4b070"/><ellipse cx="20" cy="10" rx="7.5" ry="5" fill="#c09030"/><ellipse cx="29" cy="14" rx="3" ry="6" fill="#c09030"/><circle cx="17" cy="17" r="1.2" fill="#2a2010" opacity=".8"/><circle cx="23" cy="17" r="1.2" fill="#2a2010" opacity=".8"/></svg>`,
+  // 5 red beret
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#140808" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#5c1a1a" rx="3"/><ellipse cx="20" cy="18" rx="7" ry="7.5" fill="#c8a070"/><ellipse cx="20" cy="12" rx="9" ry="4" fill="#8b1a1a"/><ellipse cx="26" cy="10" rx="3" ry="2" fill="#a02020"/><circle cx="17" cy="18" r="1.2" fill="#2a2010" opacity=".8"/><circle cx="23" cy="18" r="1.2" fill="#2a2010" opacity=".8"/></svg>`,
+  // 6 tactical vest
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#0c100c" rx="${s>32?7:5}"/><rect x="4" y="22" width="32" height="20" fill="#2a3a20" rx="3"/><rect x="14" y="24" width="12" height="8" fill="#1a2a14" rx="2"/><ellipse cx="20" cy="16" rx="7" ry="8" fill="#b89060"/><ellipse cx="20" cy="10" rx="7.5" ry="5" fill="#3a2a10"/><circle cx="17" cy="16" r="1.2" fill="#2a2010" opacity=".8"/><circle cx="23" cy="16" r="1.2" fill="#2a2010" opacity=".8"/></svg>`,
+  // 7 sunglasses
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#080810" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#101838" rx="3"/><ellipse cx="20" cy="17" rx="7" ry="8" fill="#d0a870"/><ellipse cx="20" cy="11" rx="7.5" ry="5" fill="#0a0808"/><rect x="13" y="14.5" width="6" height="4" rx="2" fill="#0a0a12" stroke="#333" stroke-width=".8"/><rect x="21" y="14.5" width="6" height="4" rx="2" fill="#0a0a12" stroke="#333" stroke-width=".8"/><line x1="19" y1="16.5" x2="21" y2="16.5" stroke="#555" stroke-width=".8"/></svg>`,
+  // 8 white hair elder
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#121012" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#2a2440" rx="3"/><ellipse cx="20" cy="17" rx="7" ry="8" fill="#c4a888"/><ellipse cx="20" cy="11" rx="7.5" ry="5" fill="#e0e0e0"/><ellipse cx="11" cy="14" rx="3" ry="5" fill="#d8d8d8"/><ellipse cx="29" cy="14" rx="3" ry="5" fill="#d8d8d8"/><circle cx="17" cy="17" r="1.2" fill="#2a2010" opacity=".8"/><circle cx="23" cy="17" r="1.2" fill="#2a2010" opacity=".8"/></svg>`,
+  // 9 mask operative
+  (s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#080c08" rx="${s>32?7:5}"/><rect x="6" y="24" width="28" height="18" fill="#102010" rx="3"/><ellipse cx="20" cy="17" rx="7" ry="8" fill="#1a2218"/><ellipse cx="20" cy="12" rx="7.5" ry="5" fill="#0a0c0a"/><circle cx="17" cy="16" r="1.5" fill="#27ae60" opacity=".9"/><circle cx="23" cy="16" r="1.5" fill="#27ae60" opacity=".9"/><rect x="15" y="19" width="10" height="3" rx="1.5" fill="#0a1208"/><line x1="14" y1="20" x2="12" y2="21" stroke="#27ae60" stroke-width=".8"/><line x1="26" y1="20" x2="28" y2="21" stroke="#27ae60" stroke-width=".8"/></svg>`,
+];
+
+// ══════════════════════════════════════════════════════
+// LOCAL STORAGE PROFILE
+// ══════════════════════════════════════════════════════
+const LS='spyshot_v3_';
+function lsGet(k){try{return JSON.parse(localStorage.getItem(LS+k))}catch{return null}}
+function lsSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch{}}
+
+const RANKS=[
+  {name:'Recruit',min:0,color:'#8b949e'},
+  {name:'Operative',min:100,color:'#27ae60'},
+  {name:'Field Agent',min:300,color:'#2980b9'},
+  {name:'Senior Agent',min:600,color:'#9b59b6'},
+  {name:'Spymaster',min:1000,color:'#e67e22'},
+  {name:'Director',min:1500,color:'#f0c040'},
+];
+function getRank(xp){let r=RANKS[0];for(const rr of RANKS){if(xp>=rr.min)r=rr;}return r;}
+
+let PROFILE=null;
+
+function loadProfile(){
+  PROFILE=lsGet('profile');
+  if(!PROFILE){showScreen('setup');buildAvatarPicker();return;}
+  showProfileBar();
+  showScreen('landing');
+}
+
+function buildAvatarPicker(){
+  const el=document.getElementById('avatar-picker');
+  el.innerHTML='';
+  AVATARS.forEach((fn,i)=>{
+    const d=document.createElement('div');d.className='av-opt'+(i===0?' sel':'');
+    d.innerHTML=fn(48);d.onclick=()=>{document.querySelectorAll('.av-opt').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');};
+    el.appendChild(d);
+  });
+}
+
+function saveProfile(){
+  const name=document.getElementById('setup-name').value.trim().toUpperCase();
+  if(!name||name.length<2){toast('Enter a codename (2+ letters)','error');return;}
+  const av=[...document.querySelectorAll('.av-opt')].findIndex(x=>x.classList.contains('sel'));
+  PROFILE={name,av:av>=0?av:0,xp:0,wins:0,losses:0,streak:0,history:[],created:Date.now()};
+  lsSet('profile',PROFILE);
+  showProfileBar();
+  showScreen('landing');
+}
+
+function showProfileBar(){
+  const bar=document.getElementById('profile-bar');bar.style.display='flex';
+  updateProfileBar();
+}
+
+function updateProfileBar(){
+  if(!PROFILE)return;
+  document.getElementById('pb-av-wrap').innerHTML=AVATARS[PROFILE.av||0](32);
+  document.getElementById('pb-name').textContent=PROFILE.name;
+  const rank=getRank(PROFILE.xp||0);
+  document.getElementById('pb-rank-txt').textContent=rank.name;
+  document.getElementById('pb-rank').style.color=rank.color;
+  document.getElementById('pb-wins').textContent=PROFILE.wins||0;
+  document.getElementById('pb-losses').textContent=PROFILE.losses||0;
+  document.getElementById('pb-streak').textContent=PROFILE.streak||0;
+  document.getElementById('pb-xp').textContent=PROFILE.xp||0;
+}
+
+function openProfileModal(){
+  if(!PROFILE)return;
+  const rank=getRank(PROFILE.xp||0);
+  const nextRank=RANKS.find(r=>r.min>(PROFILE.xp||0))||rank;
+  const pct=Math.min(100,Math.round(((PROFILE.xp||0)-rank.min)/(nextRank.min-rank.min)*100)||100);
+  const hist=(PROFILE.history||[]).slice(-8).reverse();
+  const m=document.getElementById('profile-modal');
+  m.innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card">
+      <div class="modal-h"><span><i class="fas fa-user-secret" style="color:var(--gold);margin-right:8px"></i>Operative Dossier</span><button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;padding:10px;background:var(--s2);border-radius:var(--r);border:1px solid var(--b1)">
+        <div style="width:56px;height:56px;border-radius:12px;overflow:hidden;border:2px solid var(--gold)">${AVATARS[PROFILE.av||0](56)}</div>
+        <div>
+          <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--gold)">${PROFILE.name}</div>
+          <div style="font-size:11px;color:${rank.color};margin-top:2px"><i class="fas fa-shield-halved" style="margin-right:4px"></i>${rank.name}</div>
+          <div style="font-size:9px;color:var(--t3);margin-top:4px">Progress to ${nextRank.name}: ${pct}%</div>
+          <div style="height:3px;background:var(--b1);border-radius:2px;margin-top:3px;overflow:hidden;width:140px"><div style="height:100%;width:${pct}%;background:${rank.color};border-radius:2px"></div></div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-v">${PROFILE.wins||0}</div><div class="stat-l">WINS</div></div>
+        <div class="stat-box"><div class="stat-v">${PROFILE.losses||0}</div><div class="stat-l">LOSSES</div></div>
+        <div class="stat-box"><div class="stat-v">${PROFILE.streak||0}</div><div class="stat-l">STREAK</div></div>
+        <div class="stat-box"><div class="stat-v">${PROFILE.xp||0}</div><div class="stat-l">XP</div></div>
+      </div>
+      <div style="margin-bottom:.75rem">
+        <div style="font-size:10px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px"><i class="fas fa-clock-rotate-left" style="margin-right:4px"></i>Match History</div>
+        ${hist.length?hist.map(h=>`<div class="history-row">${h.win?`<span class="h-win"><i class="fas fa-trophy"></i> WIN</span>`:`<span class="h-loss"><i class="fas fa-xmark"></i> LOSS</span>`}<span>${h.mode||'Classic'}</span><span style="margin-left:auto;color:var(--t4)">${h.turns||0}t · ${h.eff||0}% acc</span></div>`).join(''):`<div style="font-size:10px;color:var(--t4);text-align:center;padding:12px">No matches yet — start playing!</div>`}
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ra" style="flex:1;font-size:12px" onclick="closeModal();showScreen('landing')"><i class="fas fa-gamepad" style="margin-right:5px"></i>Play Now</button>
+        <button class="btn-ro" style="font-size:11px" onclick="editProfile()"><i class="fas fa-pen"></i></button>
+        <button class="btn-ro" style="font-size:11px;color:var(--red2);border-color:var(--red2)" onclick="if(confirm('Reset all data?')){localStorage.removeItem('${LS}profile');location.reload()}"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+  </div>`;
+  m.style.display='block';
+}
+function closeModal(){document.getElementById('profile-modal').style.display='none'}
+function editProfile(){
+  closeModal();
+  PROFILE=null;lsSet('profile',null);
+  showScreen('setup');buildAvatarPicker();
+}
+
+// ══════════════════════════════════════════════════════
+// REAL-TIME ROOM SYSTEM via BroadcastChannel
+// ══════════════════════════════════════════════════════
+let BC=null,ROOM=null,MY_ID=null;
+
+function genCode(){return Math.random().toString(36).substr(2,6).toUpperCase()}
+function genId(){return Math.random().toString(36).substr(2,12)}
+
+function initBC(roomCode){
+  if(BC)try{BC.close()}catch{}
+  BC=new BroadcastChannel('spyshot_room_'+roomCode);
+  BC.onmessage=e=>handleMsg(e.data);
+}
+
+function broadcast(type,payload){
+  if(!BC)return;
+  BC.postMessage({type,payload,from:MY_ID,name:PROFILE?.name||'Unknown',ts:Date.now()});
+}
+
+function handleMsg(msg){
+  if(!ROOM||msg.from===MY_ID)return;
+  const{type,payload,from,name}=msg;
+  switch(type){
+    case'join':{
+      // Someone joined our room
+      if(!ROOM.players.find(p=>p.id===from)){
+        ROOM.players.push({id:from,name:name,team:payload.team||'',role:'operative',ready:false,av:payload.av||0});
+        toast(name+' joined the room!','info');
+        renderLobby();
+        // Send them current state
+        broadcast('sync',{room:ROOM});
+      }
+      break;}
+    case'sync':{
+      // Merge incoming room state (host's version wins)
+      if(payload.room){
+        const me=ROOM.players.find(p=>p.id===MY_ID);
+        ROOM={...payload.room};
+        if(!ROOM.players.find(p=>p.id===MY_ID)&&me)ROOM.players.push(me);
+        renderLobby();
+      }
+      break;}
+    case'team':{
+      const pp=ROOM.players.find(p=>p.id===from);
+      if(pp){pp.team=payload.team;pp.role=payload.role;renderLobby();}
+      break;}
+    case'ready':{
+      const pp=ROOM.players.find(p=>p.id===from);
+      if(pp){pp.ready=payload.ready;renderLobby();toast(name+(payload.ready?' is ready!':" isn't ready"),'info');}
+      break;}
+    case'leave':{
+      ROOM.players=ROOM.players.filter(p=>p.id!==from);
+      toast(name+' left the room','info');renderLobby();
+      break;}
+    case'start':{
+      ROOM.gameState=payload.gameState;
+      initGameFromState(payload.gameState);
+      break;}
+    case'clue':{
+      applyClue(payload);break;}
+    case'guess':{
+      applyGuess(payload);break;}
+    case'endturn':{
+      applyEndTurn();break;}
+    case'chat':{
+      addChatMsg(name,payload.msg);break;}
+    case'gameover':{
+      applyGameOver(payload);break;}
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// SCREEN FLOW
+// ══════════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('screen-'+id);
+  if(el)el.classList.add('active');
+}
+
+let G_MODE='classic';
+function selMode(el,m){
+  document.querySelectorAll('.mc').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');G_MODE=m;
+}
+
+function createRoom(){
+  MY_ID=MY_ID||genId();
+  const code=genCode();
+  ROOM={code,host:MY_ID,players:[{id:MY_ID,name:PROFILE.name,team:'red',role:'spy',ready:false,av:PROFILE.av||0}],settings:{mode:G_MODE,size:25,ct:90},gameState:null};
+  initBC(code);
+  lsSet('active_room',{code,myId:MY_ID});
+  document.getElementById('room-code-display').textContent=code;
+  renderLobby();
+  showScreen('lobby');
+  toast('Room created! Share code: '+code,'success');
+}
+
+function joinRoomByCode(){
+  const code=document.getElementById('join-inp').value.trim().toUpperCase();
+  if(code.length<4){toast('Enter a valid room code','error');return;}
+  MY_ID=MY_ID||genId();
+  ROOM={code,host:null,players:[{id:MY_ID,name:PROFILE.name,team:'',role:'operative',ready:false,av:PROFILE.av||0}],settings:{mode:'classic',size:25,ct:90},gameState:null};
+  initBC(code);
+  lsSet('active_room',{code,myId:MY_ID});
+  document.getElementById('room-code-display').textContent=code;
+  broadcast('join',{team:'',av:PROFILE.av||0});
+  renderLobby();
+  showScreen('lobby');
+  toast('Joined room '+code+'!','success');
+  setTimeout(()=>broadcast('join',{team:'',av:PROFILE.av||0}),300);
+}
+
+function copyCode(){
+  const code=ROOM?.code||'——';
+  navigator.clipboard?.writeText('SpyShot Room Code: '+code+' — join at spyshot.gg').catch(()=>{});
+  toast('Code copied: '+code+' — Share with friends!','success');
+}
+
+function goLobby(){
+  if(ROOM){broadcast('leave',{});if(BC)try{BC.close()}catch{}}
+  ROOM=null;BC=null;
+  createRoom();
+}
+
+function joinTeam(team){
+  const me=ROOM?.players.find(p=>p.id===MY_ID);
+  if(!me)return;
+  // Check if team already has spy
+  const hasSpy=ROOM.players.some(p=>p.id!==MY_ID&&p.team===team&&p.role==='spy');
+  me.team=team;
+  me.role=hasSpy?'operative':'spy';
+  broadcast('team',{team,role:me.role});
+  renderLobby();
+  toast('Joined '+team.toUpperCase()+' as '+(me.role==='spy'?'Spymaster':'Operative'),'success');
+}
+
+function toggleReady(){
+  const me=ROOM?.players.find(p=>p.id===MY_ID);if(!me)return;
+  me.ready=!me.ready;
+  const btn=document.getElementById('ready-btn');
+  btn.classList.toggle('ready',me.ready);
+  btn.innerHTML=me.ready?'<i class="fas fa-check-double"></i> Ready!':'<i class="fas fa-check"></i> Mark Ready';
+  broadcast('ready',{ready:me.ready});
+  renderLobby();
+}
+
+function renderLobby(){
+  if(!ROOM)return;
+  const red=ROOM.players.filter(p=>p.team==='red');
+  const blue=ROOM.players.filter(p=>p.team==='blue');
+  const none=ROOM.players.filter(p=>!p.team);
+  document.getElementById('red-cnt').textContent=red.length+' agent'+(red.length!==1?'s':'');
+  document.getElementById('blue-cnt').textContent=blue.length+' agent'+(blue.length!==1?'s':'');
+  function renderPlayers(ids,containerId){
+    const el=document.getElementById(containerId);el.innerHTML='';
+    ids.forEach(p=>{
+      const isMe=p.id===MY_ID;
+      const d=document.createElement('div');d.className='player-card'+(isMe?' me':'');
+      d.innerHTML=`<div class="pc-av">${AVATARS[p.av||0](36)}</div>
+      <div class="pc-info"><div class="pc-name">${p.name}${isMe?'<span class="pc-you">YOU</span>':''}</div>
+      <div style="margin-top:2px">${p.role==='spy'?'<span class="role-spy"><i class="fas fa-eye"></i> Spymaster</span>':'<span class="role-op"><i class="fas fa-user"></i> Operative</span>'} ${p.ready?'<span style="font-size:9px;color:var(--green);margin-left:4px"><i class="fas fa-check"></i> Ready</span>':''}</div></div>`;
+      el.appendChild(d);
+    });
+    if(none.length&&containerId==='red-players'){
+      none.forEach(p=>{
+        const isMe=p.id===MY_ID;
+        const d=document.createElement('div');d.className='player-card'+(isMe?' me':'');d.style.opacity='.6';
+        d.innerHTML=`<div class="pc-av">${AVATARS[p.av||0](36)}</div><div class="pc-info"><div class="pc-name">${p.name}${isMe?'<span class="pc-you">YOU</span>':''}</div><div style="font-size:9px;color:var(--t3)">Choose a team</div></div>`;
+        el.appendChild(d);
+      });
+    }
+  }
+  renderPlayers(red,'red-players');
+  renderPlayers(blue,'blue-players');
+  const total=ROOM.players.length;
+  document.getElementById('online-count').textContent=total+' online';
+  const rl=document.getElementById('ready-list');rl.innerHTML='';
+  ROOM.players.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='spec-row';
+    d.innerHTML=`<i class="fas fa-circle" style="font-size:5px;color:${p.ready?'var(--green)':'var(--t4)'}"></i>${p.name} ${p.ready?'<span style="color:var(--green)">✓</span>':''}`;
+    rl.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// GAME ENGINE
+// ══════════════════════════════════════════════════════
+const WORDS=['AGENT','SHADOW','CIPHER','GHOST','RAVEN','COBRA','PHOENIX','FALCON','VIPER','HAWK',
+'WOLF','PANTHER','SCORPION','TITAN','NOVA','ECHO','STORM','APEX','BLADE','NEXUS',
+'RELAY','DELTA','BRIDGE','HAVEN','FORGE','VECTOR','PULSE','ORBIT','FLARE','SIGNAL',
+'TOWER','GATE','ANCHOR','LENS','PRISM','CHROME','STONE','RIVER','COAST','SUMMIT',
+'CRATER','VAULT','MIRROR','CANOPY','FLAME','EMBER','FROST','DRIFT','CLOUD','MAZE',
+'ARCH','DOME','SPARK','TRAIL','BASIN','LEDGE','SPIRE','RIDGE','GORGE','MESA',
+'PLAZA','DEPOT','SHRINE','BUNKER','MAST','LODGE','HELIX','AXIS','GRID','CIPHER'];
+
+let G={};
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b;}
+
+function startGame(){
+  const size=parseInt(document.getElementById('opt-size').value)||25;
+  const ct=parseInt(document.getElementById('opt-ct').value)||90;
+  const mode=document.getElementById('opt-mode').value;
+  const cols=size===16?4:size===25?5:6;
+  const words=shuffle([...WORDS]).slice(0,size);
+  const rc=size===16?6:size===25?9:13,bc=rc-1;
+  const types=[];
+  for(let i=0;i<rc;i++)types.push('red');
+  for(let i=0;i<bc;i++)types.push('blue');
+  types.push('assassin');
+  while(types.length<size)types.push('neutral');
+  const key=shuffle(types);
+  const gs={words,key,revealed:new Array(size).fill(false),turn:'red',phase:'clue',clue:null,clueNum:0,guessesLeft:0,redLeft:rc,blueLeft:bc,totalRed:rc,totalBlue:bc,turnCount:0,totalGuesses:0,correctGuesses:0,cols,mode,ct,size,startTime:Date.now()};
+  broadcast('start',{gameState:gs});
+  initGameFromState(gs);
+}
+
+function initGameFromState(gs){
+  G={...gs,timerInterval:null,spyView:false,log:[],powers:{shield:true,peek:true,freeze:true}};
+  lsSet('active_game',G);
+  ['shield','peek','freeze'].forEach(p=>{const el=document.getElementById('pw-'+p);if(el)el.classList.remove('spent')});
+  document.getElementById('clue-w-disp').textContent='—';
+  document.getElementById('clue-n-disp').textContent='Awaiting spymaster...';
+  document.getElementById('gl-fill').style.width='0%';
+  document.getElementById('turn-log').innerHTML='';
+  document.getElementById('chat-log').innerHTML='';
+  document.getElementById('risk-fill').style.width='0%';
+  document.getElementById('risk-fill2').style.width='0%';
+  document.getElementById('risk-lbl').textContent='Give a clue first';
+  document.getElementById('risk-lbl2').textContent='—';
+  document.getElementById('spy-ico').className='fas fa-eye-slash';
+  updateHUD();renderAgents();renderBoard();updatePhase();
+  addChatMsg('System','Mission started — Red Spymaster, give your clue!');
+  showScreen('game');
+  startTimer();
+}
+
+function updateHUD(){
+  document.getElementById('g-red-score').textContent=G.redLeft;
+  document.getElementById('g-blue-score').textContent=G.blueLeft;
+  const isR=G.turn==='red';
+  const tp=document.getElementById('turn-pill');
+  tp.className='turn-pill '+(isR?'tp-r':'tp-b');
+  document.getElementById('turn-txt').textContent=(isR?'RED':'BLUE')+(G.phase==='clue'?' SPYMASTER':' GUESSING');
+  const td=document.getElementById('tp-dot');
+  td.className='tp-dot '+(isR?'td-r':'td-b');
+}
+
+function renderAgents(){
+  const el=document.getElementById('left-agents');el.innerHTML='';
+  const all=ROOM?.players||[];
+  [...all,...(all.length?[]:[{name:'Ghost',team:'red',role:'spy',av:0},{name:'Nova',team:'blue',role:'spy',av:1},{name:'Raven',team:'red',role:'operative',av:2},{name:'Titan',team:'blue',role:'operative',av:3}])].forEach(p=>{
+    const d=document.createElement('div');d.className='mini-agent';
+    d.style.borderLeft='2px solid '+(p.team==='red'?'rgba(192,57,43,.4)':p.team==='blue'?'rgba(41,128,185,.4)':'transparent');
+    d.innerHTML=`<div class="ma-av">${AVATARS[p.av||0](26)}</div><div class="ma-info"><div class="ma-name" style="color:${p.team==='red'?'#f1948a':p.team==='blue'?'#85c1e9':'var(--t3)'}">${p.name||p.id?.substr(0,8)}</div><div class="ma-role">${p.role==='spy'?'🔭 Spy':'Operative'}</div></div>`;
+    el.appendChild(d);
+  });
+}
+
+function cardArtSVG(type,idx){
+  const sp=idx%AVATARS.length;
+  if(type==='assassin')return`<svg width="100%" height="40" viewBox="0 0 110 40" xmlns="http://www.w3.org/2000/svg"><rect width="110" height="40" fill="#060606"/><text x="55" y="26" text-anchor="middle" font-size="16" fill="#2a2a2a">💀</text></svg>`;
+  if(type==='neutral')return`<svg width="100%" height="40" viewBox="0 0 110 40" xmlns="http://www.w3.org/2000/svg"><rect width="110" height="40" fill="#181600"/><rect x="25" y="10" width="60" height="20" fill="#221e08" rx="4"/><text x="55" y="24" text-anchor="middle" font-size="8" fill="#3a3618" font-family="sans-serif" font-weight="bold">UNKNOWN</text></svg>`;
+  const bg=type==='red'?'#280a0a':'#080d24';const ac=type==='red'?'#6a1212':'#0c1e42';
+  return`<svg width="100%" height="40" viewBox="0 0 110 40" xmlns="http://www.w3.org/2000/svg"><rect width="110" height="40" fill="${bg}"/><rect x="0" y="0" width="36" height="40" fill="${ac}"/>${AVATARS[sp](36).replace(/width="36" height="36"/, 'width="36" height="36"').replace(/<svg[^>]*>/,'').replace('</svg>','')}<rect x="44" y="8" width="56" height="3" fill="${type==='red'?'rgba(192,57,43,.35)':'rgba(41,128,185,.35)'}" rx="1.5"/><rect x="44" y="16" width="40" height="2" fill="${type==='red'?'rgba(192,57,43,.2)':'rgba(41,128,185,.2)'}" rx="1"/><rect x="44" y="22" width="48" height="2" fill="${type==='red'?'rgba(192,57,43,.12)':'rgba(41,128,185,.12)'}" rx="1"/><rect x="44" y="28" width="32" height="2" fill="${type==='red'?'rgba(192,57,43,.08)':'rgba(41,128,185,.08)'}" rx="1"/></svg>`;
+}
+
+function renderBoard(revState){
+  const grid=document.getElementById('board-grid');if(!grid)return;
+  grid.style.gridTemplateColumns=`repeat(${G.cols},1fr)`;
+  grid.innerHTML='';
+  G.words.forEach((word,i)=>{
+    const rev=revState?revState[i]:G.revealed[i];
+    const card=document.createElement('div');card.className='wcard';
+    if(rev)card.classList.add('revealed','rev-'+G.key[i]);
+    if(G.spyView&&!rev){const dot=document.createElement('div');dot.className='spy-dot sd-'+G.key[i];card.appendChild(dot);}
+    const art=document.createElement('div');art.className='card-art';
+    art.innerHTML=rev?cardArtSVG(G.key[i],i):cardArtSVG('neutral',i);
+    card.appendChild(art);
+    const w=document.createElement('div');w.className='card-word';w.textContent=word;card.appendChild(w);
+    if(!rev&&G.phase==='guess'&&!revState)card.onclick=()=>doGuess(i);
+    grid.appendChild(card);
+  });
+}
+
+// ── ACTIONS ──
+function submitClue(){
+  const w=document.getElementById('ci-word').value.trim().toUpperCase();
+  const n=parseInt(document.getElementById('ci-num').value);
+  if(!w||isNaN(n)||n<1||n>9){toast('Enter clue word + number 1–9','error');return;}
+  if(G.words.some((bw,i)=>!G.revealed[i]&&bw===w)){toast('Clue cannot match a board word!','error');return;}
+  const payload={clue:w,num:n};
+  broadcast('clue',payload);
+  applyClue(payload);
+  document.getElementById('ci-word').value='';document.getElementById('ci-num').value='';
+}
+function applyClue(p){
+  G.clue=p.clue;G.clueNum=p.num;G.guessesLeft=p.num+1;G.phase='guess';
+  document.getElementById('clue-w-disp').textContent=p.clue;
+  document.getElementById('clue-n-disp').textContent=p.num+' word'+(p.num>1?'s':'')+' · '+G.guessesLeft+' guess(es)';
+  document.getElementById('gl-fill').style.width='100%';
+  addLog('li-clue','<i class="fas fa-satellite-dish"></i> '+(G.turn==='red'?'Red':'Blue')+': "'+p.clue+'" × '+p.num);
+  addChatMsg('System',(G.turn==='red'?'Ghost':'Nova')+' → "'+p.clue+'" × '+p.num);
+  G.turnCount++;updatePhase();updateHUD();renderBoard();calcRisk();
+  lsSet('active_game',G);
+}
+
+function doGuess(idx){
+  if(G.phase!=='guess'||G.revealed[idx])return;
+  broadcast('guess',{idx});applyGuess({idx});
+}
+function applyGuess(p){
+  const idx=p.idx;const word=G.words[idx];const type=G.key[idx];
+  G.revealed[idx]=true;G.totalGuesses++;
+  lsSet('active_game',G);
+  renderBoard();
+  if(type===G.turn){
+    G.correctGuesses++;
+    type==='red'?G.redLeft--:G.blueLeft--;
+    updateHUD();G.guessesLeft--;
+    const pct=(G.guessesLeft/G.clueNum)*100;
+    document.getElementById('gl-fill').style.width=Math.max(0,pct)+'%';
+    document.getElementById('clue-n-disp').textContent=G.clueNum+' word'+(G.clueNum>1?'s':'')+' · '+G.guessesLeft+' left';
+    addLog('li-hit','<i class="fas fa-check"></i> '+word+' — correct!');
+    if(G.redLeft===0||G.blueLeft===0){const w=G.turn;broadcast('gameover',{winner:w,reason:'all'});applyGameOver({winner:w,reason:'all'});return;}
+    if(G.guessesLeft<=0){toast('Guess limit reached','info');broadcast('endturn',{});applyEndTurn();return;}
+    toast('Correct! '+G.guessesLeft+' left','success');
+  } else if(type==='assassin'){
+    addLog('li-miss','<i class="fas fa-skull"></i> '+word+' — ASSASSIN!');
+    const w=G.turn==='red'?'blue':'red';
+    setTimeout(()=>{broadcast('gameover',{winner:w,reason:'assassin'});applyGameOver({winner:w,reason:'assassin'});},600);
+  } else {
+    const opp=(type==='red'||type==='blue')&&type!==G.turn;
+    if(opp){type==='red'?G.redLeft--:G.blueLeft--;updateHUD();}
+    addLog(opp?'li-miss':'li-neut','<i class="fas fa-'+(opp?'xmark':'minus')+'"></i> '+word+' — '+(opp?'opponent!':'neutral'));
+    if(G.redLeft===0||G.blueLeft===0){const w=opp?type:G.turn;broadcast('gameover',{winner:w,reason:'all'});applyGameOver({winner:w,reason:'all'});return;}
+    toast(opp?'Oops — opponent card!':'Neutral — turn ends','error');
+    broadcast('endturn',{});applyEndTurn();
+  }
+}
+
+function endTurn(){broadcast('endturn',{});applyEndTurn();}
+function applyEndTurn(){
+  G.turn=G.turn==='red'?'blue':'red';G.phase='clue';G.clue=null;
+  document.getElementById('clue-w-disp').textContent='—';
+  document.getElementById('clue-n-disp').textContent='Awaiting spymaster...';
+  document.getElementById('gl-fill').style.width='0%';
+  document.getElementById('risk-fill').style.width='0%';
+  document.getElementById('risk-fill2').style.width='0%';
+  document.getElementById('risk-lbl').textContent='Give a clue first';
+  document.getElementById('risk-lbl2').textContent='—';
+  G.timerMax=G.ct||90;G.timer=G.timerMax;
+  updatePhase();updateHUD();renderBoard();
+  addChatMsg('System',(G.turn==='red'?'Red':'Blue')+' team\'s turn — Spymaster, clue up!');
+  lsSet('active_game',G);
+}
+
+function applyGameOver(p){
+  stopTimer();
+  const elapsed=G.startTime?Math.round((Date.now()-G.startTime)/1000):0;
+  const m=Math.floor(elapsed/60),s=elapsed%60;
+  const eff=G.totalGuesses?Math.round(G.correctGuesses/G.totalGuesses*100):0;
+  const isWin=p.winner===G.turn||ROOM?.players.find(pl=>pl.id===MY_ID&&pl.team===p.winner);
+  const xpGained=isWin?Math.max(20,50-G.turnCount*2):10;
+  // Update profile
+  if(PROFILE){
+    PROFILE.wins=(PROFILE.wins||0)+(p.winner===ROOM?.players.find(pl=>pl.id===MY_ID)?.team?1:0);
+    PROFILE.losses=(PROFILE.losses||0)+(p.winner!==ROOM?.players.find(pl=>pl.id===MY_ID)?.team?1:0);
+    PROFILE.xp=(PROFILE.xp||0)+xpGained;
+    PROFILE.streak=isWin?(PROFILE.streak||0)+1:0;
+    PROFILE.history=PROFILE.history||[];
+    PROFILE.history.push({win:isWin,mode:G.mode||'Classic',turns:G.turnCount,eff,xp:xpGained,ts:Date.now()});
+    if(PROFILE.history.length>20)PROFILE.history=PROFILE.history.slice(-20);
+    lsSet('profile',PROFILE);
+    updateProfileBar();
+  }
+  document.getElementById('res-h').textContent=p.reason==='assassin'?'MISSION COMPROMISED':(p.winner.toUpperCase()+' TEAM WINS');
+  document.getElementById('res-sub').textContent=p.reason==='assassin'?'Assassin hit — mission failed.':'All agents extracted.';
+  document.getElementById('res-icon').className='res-icon ri-'+(p.reason==='assassin'?'kill':p.winner);
+  document.getElementById('res-ico-i').className=p.reason==='assassin'?'fas fa-skull':'fas fa-trophy';
+  document.getElementById('rs-turns').textContent=G.turnCount;
+  document.getElementById('rs-eff').textContent=eff+'%';
+  document.getElementById('rs-time').textContent=m+'m '+String(s).padStart(2,'0')+'s';
+  document.getElementById('rs-xp').textContent='+'+xpGained;
+  showScreen('result');
+}
+
+function updatePhase(){
+  const cz=document.getElementById('clue-zone'),gz=document.getElementById('guess-zone');
+  const pl=document.getElementById('phase-lbl');
+  if(G.phase==='clue'){
+    cz.style.display='flex';gz.style.display='none';
+    pl.innerHTML='<i class="fas fa-satellite-dish" style="color:var(--gold)"></i>Spymaster — one clue + number';
+  } else {
+    cz.style.display='none';gz.style.display='flex';
+    pl.innerHTML='<i class="fas fa-hand-pointer" style="color:var(--gold)"></i>Select a word · '+G.guessesLeft+' guess(es) left';
+  }
+}
+
+function calcRisk(){
+  const w=document.getElementById('ci-word').value.trim();
+  const n=parseInt(document.getElementById('ci-num').value)||0;
+  const fills=['risk-fill','risk-fill2'],lbls=['risk-lbl','risk-lbl2'];
+  if(!w||!n){fills.forEach(f=>document.getElementById(f).style.width='0%');lbls.forEach(l=>document.getElementById(l).textContent='—');return;}
+  const danger=G.words?.filter((_,i)=>!G.revealed[i]&&(G.key[i]==='assassin'||G.key[i]!==G.turn)).length||0;
+  const total=G.words?.filter((_,i)=>!G.revealed[i]).length||1;
+  const ratio=danger/total;const pct=Math.round(ratio*100);
+  const colors=['#27ae60','#f39c12','#e67e22','#e74c3c'];
+  const labels=['🟢 Safe','🟡 Moderate','🟠 Risky','🔴 Dangerous'];
+  const lvl=ratio<.35?0:ratio<.55?1:ratio<.75?2:3;
+  fills.forEach(f=>{const el=document.getElementById(f);if(el){el.style.width=pct+'%';el.style.background=colors[lvl];}});
+  lbls.forEach(l=>{const el=document.getElementById(l);if(el)el.textContent=labels[lvl]+(n>3?' (high count)':'');});
+}
+
+// ── TIMER ──
+function startTimer(){
+  stopTimer();
+  G.timerMax=G.ct||90;G.timer=G.timerMax;
+  const arc=document.getElementById('t-arc');const circ=87.96;
+  G.timerInterval=setInterval(()=>{
+    if(G.timer===undefined)return;
+    G.timer--;
+    const pct=Math.max(0,G.timer/G.timerMax);
+    const tnum=document.getElementById('t-num');if(tnum)tnum.textContent=Math.max(0,G.timer);
+    if(arc){arc.style.strokeDashoffset=circ*(1-pct);arc.style.stroke=G.timer<=10?'#e74c3c':'#f0c040';}
+    if(tnum)tnum.style.color=G.timer<=10?'#e74c3c':'';
+    if(G.timer<=0){toast("Time's up! Turn ends.",'error');endTurn();}
+  },1000);
+}
+function stopTimer(){if(G.timerInterval){clearInterval(G.timerInterval);G.timerInterval=null;}}
+
+// ── SPY VIEW ──
+function toggleSpyView(){
+  G.spyView=!G.spyView;
+  document.getElementById('spy-ico').className=G.spyView?'fas fa-eye':'fas fa-eye-slash';
+  renderBoard();toast(G.spyView?'Spymaster view ON':'Spymaster view OFF','info');
+}
+
+// ── POWERS ──
+function usePw(name,el){
+  if(!G.powers[name]){toast('Power already used!','error');return;}
+  G.powers[name]=false;el.classList.add('spent');
+  const m={shield:'🛡 Shield — next wrong guess forgiven!',peek:'👁 Peek — one card revealed privately.',freeze:'❄ Freeze — opponent timer paused 15s!'};
+  toast(m[name],'info');
+}
+
+// ── LOG + CHAT ──
+function addLog(cls,html){
+  const log=document.getElementById('turn-log');if(!log)return;
+  const d=document.createElement('div');d.className='li '+cls;d.innerHTML=html;
+  log.insertBefore(d,log.firstChild);
+}
+function addChatMsg(from,msg){
+  const log=document.getElementById('chat-log');if(!log)return;
+  const d=document.createElement('div');d.className='chat-row';
+  const isMe=from===PROFILE?.name;const isSys=from==='System';
+  d.innerHTML=`<span class="chat-nm" style="color:${isSys?'var(--t4)':isMe?'var(--gold)':'#85c1e9'}">${from}:</span><span>${msg}</span>`;
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+}
+function sendChat(e){
+  if(e.key!=='Enter')return;
+  const inp=document.getElementById('chat-inp');const msg=inp.value.trim();if(!msg)return;
+  broadcast('chat',{msg});addChatMsg(PROFILE?.name||'You',msg);inp.value='';
+}
+
+// ── TOAST ──
+function toast(msg,type='info'){
+  const c=document.getElementById('toast-c');
+  const d=document.createElement('div');d.className='toast t-'+type[0];
+  const icons={i:'fa-circle-info',s:'fa-circle-check',e:'fa-circle-exclamation'};
+  const colors={i:'var(--gold)',s:'var(--green)',e:'var(--red2)'};
+  d.innerHTML=`<i class="fas ${icons[type[0]]}" style="color:${colors[type[0]]};font-size:12px;flex-shrink:0"></i>${msg}`;
+  c.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),250)},3000);
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+MY_ID=lsGet('my_id')||genId();lsSet('my_id',MY_ID);
+loadProfile();
+</script>
+</body></html>
